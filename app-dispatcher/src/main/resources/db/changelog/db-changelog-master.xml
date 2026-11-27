@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1" author="mealcard">
+        <createTable tableName="account_ref_database_info" schemaName="ACC_APP_DISPATCHER">
+            <column name="ID" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ACCOUNT" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="JDBC_URL" type="VARCHAR(512)"/>
+            <column name="JDBC_TYPE" type="VARCHAR(50)"/>
+            <column name="STATUS" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="INS_TS" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="UPD_TS" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+
+        <createIndex tableName="account_ref_database_info" schemaName="ACC_APP_DISPATCHER" indexName="idx_account_status">
+            <column name="ACCOUNT"/>
+            <column name="STATUS"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="2" author="mealcard">
+        <createTable tableName="APP_DISPATCHER_TRANS" schemaName="ACC_APP_DISPATCHER">
+            <column name="ID" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="PROTOCOL_TYPE" type="VARCHAR(256)"/>
+            <column name="SYSTEM_ID" type="VARCHAR(256)"/>
+            <column name="req_DATA" type="TEXT"/>
+            <column name="resp_DATA" type="TEXT"/>
+            <column name="STATUS" type="VARCHAR(256)"/>
+            <column name="RESP_CODE" type="VARCHAR(16)"/>
+            <column name="RESP_DESC" type="VARCHAR(256)"/>
+            <column name="INS_TS" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="UPD_TS" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="3" author="mealcard">
+        <createTable tableName="APP_DISPATCHER_PERMISSION" schemaName="ACC_APP_DISPATCHER">
+            <column name="ID" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="login" type="VARCHAR(256)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="pass_bcrypt" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="permission" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="INS_TS" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="UPD_TS" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+
+        <createIndex tableName="APP_DISPATCHER_PERMISSION" schemaName="ACC_APP_DISPATCHER" indexName="idx_login">
+            <column name="login"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

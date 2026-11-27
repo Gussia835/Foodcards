@@ -1,0 +1,27 @@
+FROM quay.io/quarkus/ubi9-quarkus-mandrel-builder-image:jdk-21 AS build
+
+WORKDIR /work
+
+COPY gradle ./gradle
+COPY gradlew settings.gradle build.gradle gradle.properties ./
+COPY src ./src
+
+RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
+
+USER 1001
+RUN ./gradlew build -Dquarkus.native.enabled=true -Dquarkus.package.jar.enabled=false -Dquarkus.profile=docker -x test --no-daemon
+
+FROM registry.access.redhat.com/ubi9/ubi-minimal:9.5
+
+WORKDIR /work/
+
+RUN mkdir -p /work/logs && chown -R 1001:root /work/logs
+
+COPY --from=build --chown=1001:root /work/build/*-runner /work/application
+
+RUN chmod 755 /work/application
+
+EXPOSE 8080
+USER 1001
+
+CMD ["./application", "-Dquarkus.http.host=0.0.0.0"]

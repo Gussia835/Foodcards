@@ -13,7 +13,7 @@ import java.util.UUID;
 @Entity
 @Data
 @Table(name = "account_ref_database_info", schema = "ACC_APP_DISPATCHER")
-public class AccountRefDbInfo extends PanacheEntityBase {
+public class AccountRefDbInfoEntity extends PanacheEntityBase {
     @Id
     @Column(name = "ID")
     private UUID id;

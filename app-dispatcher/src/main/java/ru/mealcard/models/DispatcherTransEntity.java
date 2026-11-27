@@ -13,7 +13,7 @@ import java.util.UUID;
 @Data
 @Entity
 @Table(name = "APP_DISPATCHER_TRANS", schema = "ACC_APP_DISPATCHER")
-public class DispatcherTrans extends PanacheEntityBase {
+public class DispatcherTransEntity extends PanacheEntityBase {
 
     @Id
     @Column(name = "ID")

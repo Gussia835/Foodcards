@@ -12,7 +12,7 @@ import java.util.UUID;
 @Data
 @Entity
 @Table(name="APP_DISPATCHER_PERMISSION", schema = "ACC_APP_DISPATCHER")
-public class DispatcherPermission extends PanacheEntityBase {
+public class DispatcherPermissionEntity extends PanacheEntityBase {
     @Id
     @Column(name = "ID")
     private UUID id;
