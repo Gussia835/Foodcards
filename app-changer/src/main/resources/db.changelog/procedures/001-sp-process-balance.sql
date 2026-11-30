@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION acc_app_changer.sp_process_balance(
+CREATE OR REPLACE FUNCTION ACC_APP_CHANGER.sp_process_balance(
     p_system_account VARCHAR,
     p_operation      VARCHAR,
     p_amount         NUMERIC,
@@ -14,9 +14,7 @@ CREATE OR REPLACE FUNCTION acc_app_changer.sp_process_balance(
 DECLARE
     v_curbal NUMERIC := 0;
 BEGIN
-
     v_curbal := 1000.00;
-
     out_account   := p_system_account;
     out_operation := p_operation;
     out_code      := 0;
@@ -41,3 +39,4 @@ EXCEPTION
         RETURN NEXT;
 END;
 $$ LANGUAGE plpgsql;
+/

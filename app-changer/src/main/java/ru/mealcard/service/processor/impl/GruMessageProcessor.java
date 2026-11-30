@@ -3,6 +3,7 @@ package ru.mealcard.service.processor.impl;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import ru.mealcard.client.DispatcherClient;
 import ru.mealcard.dao.AppChangerDao;
 import ru.mealcard.dto.dispatcher.request.DispatcherRequestDTO;
@@ -36,6 +37,7 @@ public class GruMessageProcessor implements MessageProcessor {
     JsonUtil jsonUtil;
 
     @Inject
+    @RestClient
     DispatcherClient dispatcherClient;
 
     @Inject

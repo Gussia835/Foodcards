@@ -1,5 +1,6 @@
 package ru.mealcard.factory.dto;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import ru.mealcard.dto.dispatcher.request.DispatcherRequestDTO;
 import ru.mealcard.dto.dispatcher.request.RequestData;
 import ru.mealcard.dto.kafka.GruEventDTO;
@@ -8,6 +9,7 @@ import ru.mealcard.dto.kafka.GruIncomingDTO;
 import java.util.List;
 import java.util.UUID;
 
+@ApplicationScoped
 public class DispatcherDtoFactory {
 
     public DispatcherRequestDTO buildDispatcherRequestDTO(GruIncomingDTO incoming) {
