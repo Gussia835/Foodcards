@@ -1,3 +1,11 @@
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'pom') THEN
+        CREATE ROLE pom WITH LOGIN PASSWORD 'postgres';
+    END IF;
+END
+$$;
+
 CREATE SCHEMA IF NOT EXISTS acc_app_changer;
 
 CREATE OR REPLACE FUNCTION acc_app_changer.sp_process_balance(
