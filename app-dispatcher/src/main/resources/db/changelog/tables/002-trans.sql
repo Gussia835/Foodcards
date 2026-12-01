@@ -1,0 +1,15 @@
+--liquibase formatted sql
+
+--changeset  DmitriyFedotov:2-create-app-dispatcher-trans
+CREATE TABLE ACC_APP_DISPATCHER.APP_DISPATCHER_TRANS (
+    ID            UUID PRIMARY KEY,
+    PROTOCOL_TYPE VARCHAR(256),
+    SYSTEM_ID     VARCHAR(256),
+    REQ_DATA      TEXT,
+    RESP_DATA     TEXT,
+    STATUS        VARCHAR(256),
+    RESP_CODE     VARCHAR(16),
+    RESP_DESC     VARCHAR(256),
+    INS_TS        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UPD_TS        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

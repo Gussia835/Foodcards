@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/schema/schema-setup.sql
+  - include:
+      file: db/changelog/tables/001-permission.sql
+  - include:
+      file: db/changelog/tables/002-trans.sql
+  - include:
+      file: db/changelog/tables/003-account-ref.sql

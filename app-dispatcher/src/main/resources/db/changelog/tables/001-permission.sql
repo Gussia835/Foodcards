@@ -1,0 +1,15 @@
+--liquibase formatted sql
+
+--changeset  DmitriyFedotov:1-create-app-dispatcher-permission
+CREATE TABLE ACC_APP_DISPATCHER.APP_DISPATCHER_PERMISSION (
+    ID          UUID PRIMARY KEY,
+    LOGIN       VARCHAR(256) NOT NULL UNIQUE,
+    PASS_BCRYPT VARCHAR(256) NOT NULL,
+    PERMISSION  INTEGER NOT NULL CHECK (PERMISSION IN (0, 1)),
+    INS_TS      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UPD_TS      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+--changeset  DmitriyFedotov:1-create-index-permission-login
+CREATE INDEX idx_perm_login
+  ON ACC_APP_DISPATCHER.APP_DISPATCHER_PERMISSION (LOGIN);

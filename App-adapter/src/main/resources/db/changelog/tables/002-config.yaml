@@ -1,61 +1,43 @@
 databaseChangeLog:
   - changeSet:
-      id: 1
-      author: Gussia835
-      comment: "Создание конфиг таблицы"
-
-      preConditions:
-        - onFail: MARK_RAN
-        - not:
-            - tableExists:
-                tableName: APP_ADAPTER_CONFIG
-
+      id: "2-create-app-adapter-config"
+      author: DmitriyFedotov
       changes:
         - createTable:
+            schemaName: ACC_APP_ADAPTER
             tableName: APP_ADAPTER_CONFIG
             columns:
               - column:
                   name: ID
-                  type: NUMBER
+                  type: NUMBER(12)
                   constraints:
                     primaryKey: true
-                    nullable: false
-
               - column:
-                  name: SYSTEM_ID
-                  type: VARCHAR2(50)
-
+                  name: SYSTEMID
+                  type: VARCHAR2(255 BYTE)
               - column:
                   name: EVENT_TYPE
-                  type: VARCHAR2(50)
-
+                  type: VARCHAR2(255 BYTE)
               - column:
                   name: ENTITY_TYPE
-                  type: VARCHAR2(50)
-                  constraints:
-                    nullable: false
-
+                  type: VARCHAR2(255 BYTE)
               - column:
                   name: TOPIC_IN
-                  type: VARCHAR2(100)
-
+                  type: VARCHAR2(255 BYTE)
               - column:
                   name: STATUS_IN
                   type: NUMBER(1)
-
               - column:
                   name: TOPIC_OUT
-                  type: VARCHAR2(100)
-
+                  type: VARCHAR2(255 BYTE)
               - column:
                   name: STATUS_OUT
                   type: NUMBER(1)
-
               - column:
                   name: INS_TS
-                  type: TIMESTAMP
-                  defaultValueComputed: "CURRENT_TIMESTAMP"
-
+                  type: DATE
+                  defaultValueComputed: SYSDATE
               - column:
                   name: UPD_TS
-                  type: TIMESTAMP
+                  type: DATE
+                  defaultValueComputed: SYSDATE

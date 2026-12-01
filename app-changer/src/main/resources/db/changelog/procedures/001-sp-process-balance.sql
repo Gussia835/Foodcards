@@ -1,3 +1,6 @@
+--liquibase formatted sql
+
+--changeset DmitriyFedotov:procedure-4-sp-process-balance splitStatements:false
 CREATE OR REPLACE FUNCTION ACC_APP_CHANGER.sp_process_balance(
     p_system_account VARCHAR,
     p_operation      VARCHAR,
@@ -39,4 +42,3 @@ EXCEPTION
         RETURN NEXT;
 END;
 $$ LANGUAGE plpgsql;
-/

@@ -21,7 +21,8 @@ spring:
 
   liquibase:
     change-log: classpath:db/changelog/changelog-main.yaml
-    default_schema: GRU
+    default-schema: GRU
+    liquibase-schema: GRU
 
   kafka:
     bootstrap-servers: kafka:9092

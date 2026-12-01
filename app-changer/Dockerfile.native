@@ -9,7 +9,12 @@ COPY src ./src
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
 
 USER 1001
-RUN ./gradlew build -Dquarkus.package.type=native -Dquarkus.profile=docker -x test --no-daemon
+
+RUN ./gradlew quarkusBuild \
+        -Dquarkus.native.enabled=true \
+        -Dquarkus.package.jar.enabled=false \
+        -DJASYPT_ENCRYPTOR_PASSWORD=password \
+        -x test --no-daemon
 
 
 FROM registry.access.redhat.com/ubi9/ubi-minimal:9.5

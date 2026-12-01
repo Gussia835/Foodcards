@@ -1,3 +1,6 @@
+--liquibase formatted sql
+
+--changeset DmitriyFedotov:0-schema-and-permissions
 CREATE SCHEMA IF NOT EXISTS ACC_APP_CHANGER;
 
 GRANT ALL ON SCHEMA ACC_APP_CHANGER TO pom;

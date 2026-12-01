@@ -1,5 +1,7 @@
 *
-!build/*-runner
-!build/*-runner.jar
-!build/lib/*
-!build/quarkus-app/*
+!gradle/
+!gradlew
+!settings.gradle
+!build.gradle
+!gradle.properties
+!src/

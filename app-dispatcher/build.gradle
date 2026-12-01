@@ -18,21 +18,21 @@ dependencies {
     implementation 'io.quarkus:quarkus-hibernate-validator'
     implementation 'io.quarkus:quarkus-hibernate-orm-panache'
     implementation 'io.quarkus:quarkus-jdbc-postgresql'
-    implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
     implementation 'at.favre.lib:bcrypt:0.10.2'
     implementation 'io.quarkus:quarkus-cache'
     implementation 'io.quarkus:quarkus-liquibase'
 
     testImplementation 'io.quarkus:quarkus-junit5'
     testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'io.quarkus:quarkus-jdbc-postgresql'
 }
 
 group = 'ru.mealcard'
 version = '1.0.0-SNAPSHOT'
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 compileJava {
