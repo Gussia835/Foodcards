@@ -11,6 +11,7 @@ RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
 USER 1001
 
 RUN ./gradlew quarkusBuild \
+        -Dquarkus.native.additional-build-args='-H:+AddAllCharsets' \
         -Dquarkus.native.enabled=true \
         -Dquarkus.package.jar.enabled=false \
         -DJASYPT_ENCRYPTOR_PASSWORD=password \

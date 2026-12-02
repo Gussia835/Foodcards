@@ -1,80 +1,122 @@
-# app-dispatcher
+# App-Dispatcher Service
+App-Dispatcher — это централизованный REST-сервис маршрутизации и управления доступом к источникам данных. Написан на Quarkus (Java 21) и собран как GraalVM Native Image. Сервис выступает единой точкой входа для получения JDBC-URL по списку счетов, обеспечивая валидацию прав доступа, аудит запросов и группировку ответов по типам подключения.
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+## Технологический стек
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+| Компонент | Технология | Назначение |
+| :--- | :--- | :--- |
+| Runtime | Quarkus 3.x + Java 21 | Основной фреймворк и язык |
+| Native Build | GraalVM Mandrel / UBI9 | Компиляция в нативный бинарник |
+| Database | PostgreSQL 15 + Hibernate Panache | Хранение конфигурации, прав и транзакций |
+| Security | Jasypt + BCrypt | Шифрование паролей и хеширование учетных записей |
+| Validation | Hibernate Validator | Валидация входящих DTO (Jakarta Bean Validation) |
+| Build Tool | Gradle 8.5 | Сборка, тесты, управление зависимостями |
+| Observability | Micrometer + Prometheus | Метрики производительности |
+| Containerization | Docker Compose v2 | Оркестрация локального окружения |
 
-## Running the application in dev mode
+## Спецификация API
+POST /api/dispatcher/get-datasource-by-account
+Получение информации о подключении к БД для списка счетов.
 
-You can run your application in dev mode that enables live coding using:
+Заголовки
+| Key | Value | Описание |
+| Authorization | Basic {Base64(login:pass)} | Учетные данные сервиса |
 
-```shell script
-./gradlew quarkusDev
+### Request Body
+
+```json
+{
+  "data": {
+    "systemId": "APP_CHANGER",
+    "requestId": "550e8400-e29b-41d4-a716-446655440000",
+    "accounts": [
+      "4276000000000001",
+      "4276000000000002"
+    ]
+  }
+}
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
-
-## Packaging and running the application
-
-The application can be packaged using:
-
-```shell script
-./gradlew build
+### Response Body (Success)
+```json
+{
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "systemId": "APP_DISPATCHER",
+  "status": "SUCCESS",
+  "data": {
+    "datasource": [
+      {
+        "jdbc_url": "jdbc:postgresql://pom_db:5432/pom_db",
+        "account": ["4276000000000001", "4276000000000002"]
+      },
+      {
+        "jdbc_url": null,
+        "account": ["4276000000000003"]
+      }
+    ]
+  }
+}
 ```
 
-It produces the `quarkus-run.jar` file in the `build/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `build/quarkus-app/lib/` directory.
-
-The application is now runnable using `java -jar build/quarkus-app/quarkus-run.jar`.
-
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./gradlew build -Dquarkus.package.jar.type=uber-jar
+### Response Body (Error)
+```json
+{
+"requestId": "550e8400-e29b-41d4-a716-446655440000",
+"systemId": "APP_DISPATCHER",
+"status": "ERROR",
+"error": {
+"code": "ACCESS_DENIED",
+"message": "Service does not have permission to access data"
+}
+}
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar build/*-runner.jar`.
+## Алгоритм работы эндпоинта
 
-## Creating a native executable
+Прием запроса: Получение REST POST запроса на /get-datasource-by-account.
+Валидация: Проверка параметров через Jakarta Bean Validation (@Valid). При ошибке возвращается 400 Bad Request с описанием недостающих/невалидных полей.
+Аудит (Start): Создание записи в транзакционной таблице со статусом NEW.
+Авторизация: Проверка наличия и валидности прав у сервиса (Basic Auth + таблица разрешений).
+Если доступ запрещен: Возврат ошибки 403 Forbidden, обновление статуса транзакции на ACCESS_DENIED.
+Поиск datasource: Формирование запроса к ACC_APP_DISPATCHER.account_ref_database_info по списку счетов из DTO.
+Группировка ответа: Агрегация результатов по уникальным jdbc_url. Счета без найденного URL группируются в отдельный блок с jdbc_url: null.
+Формирование ответа: Сборка финального JSON согласно спецификации.
+Аудит (End): Обновление записи в транзакционной таблице: сохранение resp_data, status=SUCCESS, upd_ts.
 
-You can create a native executable using:
+## Запуск через Docker
 
-```shell script
-./gradlew build -Dquarkus.native.enabled=true
+Файл .env в корне проекта
+### Структура переменных окружения (.env)
+```
+POSTGRES_PASSWORD=postgres
+DISPATCHER_LOGIN=changer_user
+JASYPT_ENCRYPTOR_PASSWORD=password
+QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://pom_db:5432/pom_db
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+## Команды запуска
 
-```shell script
-./gradlew build -Dquarkus.native.enabled=true -Dquarkus.native.container-build=true
+### Запуск Dispatcher с Postgres:
+```bash
+docker compose up -d app-dispatcher postgres
 ```
 
-You can then execute your native executable with: `./build/app-dispatcher-1.0.0-SNAPSHOT-runner`
+### Пересборка Native Image:
+```bash
+docker compose build app-dispatcher
+```
 
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/gradle-tooling>.
+## Тестирование
 
-## Related Guides
+| Команда | Описание |
+| :--- | :--- |
+| `./gradlew test` | Unit-тесты валидации, авторизации и маппинга |
+| `./gradlew integrationTest` | E2E тесты REST-эндопинта с реальной БД |
+| `./gradlew check` | Полный прогон всех тестов |
 
-- REST ([guide](https://quarkus.io/guides/rest)): Build RESTful web services and APIs using Jakarta REST (formerly JAX-RS)
-- Hibernate Validator ([guide](https://quarkus.io/guides/validation)): Bean validation using Hibernate Validator and Jakarta Validation annotations
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplified JPA/Hibernate data access layer with active record and repository patterns
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
+## Взаимодействие с App-Changer
+App-Dispatcher является критической зависимостью для App-Changer.
 
-## Provided Code
-
-### Hibernate ORM
-
-Create your first JPA entity
-
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
-
-
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
-
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+- Changer вызывает этот эндпоинт на этапе Processing Stream.
+- Ответ Dispatcher'а определяет, в какую именно БД (Oracle/Postgres) будет направлена транзакция.
+- Если Dispatcher недоступен или возвращает ошибку, Changer фиксирует это в своей транзакционной таблице и переходит к обработке следующего пакета, не блокируя весь поток.
