@@ -44,6 +44,10 @@ public class DispatcherService {
         String systemId = request.getData().getSystemId();
         List<String> accounts = request.getData().getAccounts();
 
+        if (accounts == null || accounts.isEmpty()) {
+            throw new WebApplicationException("List of accounts cannot be empty", Response.Status.BAD_REQUEST);
+        }
+
         String jsonRequest = jsonConverterUtil.toJson(request);
 
         DispatcherTransEntity trans = dispatcherDao.saveTrans(requestId,

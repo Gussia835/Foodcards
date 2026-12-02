@@ -1,16 +1,25 @@
 @echo off
 chcp 65001 >nul
+setlocal
 
-REM Проверяем, запущен ли контейнер postgres
+SET SQL_SCRIPT=scripts\fill-dispatcher.sql
+
 docker ps --format "{{.Names}}" | findstr /C:"pom_db" >nul
 if errorlevel 1 (
-    echo [ERROR] Контейнер pom_db не запущен! Запустите: docker compose up -d postgres
+    echo [ERROR] Контейнер pom_db не запущен!
+    echo Запустите: docker compose up -d postgres
     pause
     exit /b 1
 )
 
-echo [INFO] Подключение к базе данных...
-docker exec -i pom_db psql -U pom -d pom_db -f scripts/fill-dispatcher-data.sql
+if not exist "%~dp0%SQL_SCRIPT%" (
+    echo [ERROR] Файл %SQL_SCRIPT% не найден!
+    echo Ожидаемый путь: %~dp0%SQL_SCRIPT%
+    pause
+    exit /b 1
+)
+
+type "%~dp0%SQL_SCRIPT%" | docker exec -i pom_db psql -U pom -d pom_db
 
 if errorlevel 1 (
     echo [ERROR] Ошибка при выполнении скрипта!

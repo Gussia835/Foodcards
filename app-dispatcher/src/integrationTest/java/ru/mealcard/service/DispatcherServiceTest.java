@@ -80,6 +80,17 @@ public class DispatcherServiceTest {
     }
 
     @Test
+    void shouldReturnUnauthorizedWhenAuthHeaderIsMissing() {
+        var request = buildRequest(List.of("4276000000000001"));
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () ->
+                dispatcherService.process(request, null) // Передаем null вместо хедера
+        );
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), ex.getResponse().getStatus());
+    }
+
+    @Test
     @Transactional
     void shouldReturnSuccessAndGroupDatasourcesWhenAccountsFound() {
         createAccountRef("4276000000000001", "jdbc:postgresql://pom_db:5432/pom_db", "POSTGRES", "ACTIVE");

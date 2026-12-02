@@ -1,4 +1,4 @@
-package ru.mealcard;
+package ru.mealcard.service;
 
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
